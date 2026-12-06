@@ -32,17 +32,22 @@
     "name": "Consuelo Flores Valenzuela — Psicóloga Clínica-Comunitaria",
     "description": "Psicóloga clínica-comunitaria titulada de la Universidad Diego Portales. Terapia para ansiedad, depresión, trauma y trastornos del ánimo, en adultos y adolescentes. Atención online y presencial.",
     "url": "https://www.consueloflores.cl/",
-    "priceRange": "$35.000 - $40.000 CLP",
-    "address": { "@type": "PostalAddress", "addressLocality": "Puente Alto", "addressRegion": "Región Metropolitana", "addressCountry": "CL" },
+    "address": { "@type": "PostalAddress", "addressRegion": "Región Metropolitana", "addressCountry": "CL" },
     "areaServed": "Chile",
     "knowsLanguage": "es",
     "alumniOf": "Universidad Diego Portales",
-    "sameAs": ["https://www.linkedin.com/in/consuelo-flores-valenzuela-419229213/", "https://www.horaria.cl/psicologos/consuelo-flores-valenzuela"],
-    "makesOffer": { "@type": "Offer", "priceCurrency": "CLP", "price": "35000", "itemOffered": { "@type": "Service", "name": "Sesión de psicoterapia online (60 min)" } }
+    "sameAs": ["https://www.linkedin.com/in/consuelo-flores-valenzuela-419229213/"]
   }
   </script>
 </head>
 <body>
+  <div class="returning-banner">
+    <div class="container returning-banner__inner">
+      <span>¿Ya fuiste paciente mío en CRS Puente Alto, CDT Hospital Barros Luco u otro lugar anterior de atención?</span>
+      <a class="btn btn--ghost btn--sm" href="contacto.html#form-antiguos">Completar formulario</a>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="container nav">
       <a class="nav__brand" href="index.html">
@@ -70,13 +75,11 @@
         <p class="lead">Terapia para ansiedad, depresión, trauma y trastornos del ánimo. Atención a adultos y adolescentes, online y presencial en Puente Alto.</p>
         <div class="hero__cta">
           <a class="btn btn--primary" data-book href="#">Agenda tu sesión</a>
-          <a class="btn btn--outline" data-perfil href="#">Ver perfil verificado</a>
         </div>
       </div>
       <div class="hero__image">
         <!-- Para agregar una foto: <img src="assets/img/perfil.jpg" alt="Consuelo Flores Valenzuela, psicóloga clínica" /> -->
         <div class="placeholder-img">📷 Foto de Consuelo<br>(opcional: assets/img/perfil.jpg)</div>
-        <div class="hero__badge">⚡ Responde rápido en Horaria</div>
       </div>
     </div>
   </section>
@@ -133,70 +136,6 @@
     </div>
   </section>
 
-  <section class="section" id="aranceles">
-    <div class="container">
-      <div class="section__intro">
-        <span class="eyebrow">Aranceles</span>
-        <h2>Valores de las sesiones</h2>
-        <p>Terapia individual · 60 minutos por sesión.</p>
-      </div>
-      <div class="pricing">
-        <div class="price-card price-card--featured">
-          <span class="tag">Más solicitada</span>
-          <h3>Sesión Online</h3>
-          <div class="amount">$35.000<span> / sesión</span></div>
-          <ul>
-            <li>60 minutos de sesión</li>
-            <li>Videollamada privada y segura</li>
-            <li>Desde donde estés</li>
-            <li>Horarios flexibles</li>
-          </ul>
-          <a class="btn btn--primary" data-book href="#">Agendar</a>
-        </div>
-        <div class="price-card">
-          <h3>Sesión Presencial</h3>
-          <div class="amount">$40.000<span> / sesión</span></div>
-          <ul>
-            <li>60 minutos de sesión</li>
-            <li>Consulta en Puente Alto</li>
-            <li>Ambiente acogedor</li>
-            <li>Espacio confidencial</li>
-          </ul>
-          <a class="btn btn--outline" data-book href="#">Agendar</a>
-        </div>
-      </div>
-      <p class="note">* Valores orientativos. Se entrega boleta de honorarios para reembolso en Isapre o seguro complementario.</p>
-    </div>
-  </section>
-
-  <section class="section section--alt">
-    <div class="container">
-      <div class="section__intro">
-        <span class="eyebrow">Confianza</span>
-        <h2>Profesional verificada</h2>
-        <p>Consuelo atiende a través de Horaria, marketplace de psicólogos verificados en Chile.</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <div class="card__icon">✅</div>
-          <h3>Perfil verificado</h3>
-          <p>Título e identidad verificados en Horaria. Revisa su perfil completo y reserva en línea con confirmación inmediata.</p>
-          <p style="margin-top:.8rem;"><a data-perfil href="#">Ver perfil en Horaria →</a></p>
-        </article>
-        <article class="card">
-          <div class="card__icon">⚡</div>
-          <h3>Responde rápido</h3>
-          <p>Atención ágil a tus solicitudes de hora, para que puedas empezar tu proceso sin esperas.</p>
-        </article>
-        <article class="card">
-          <div class="card__icon">💼</div>
-          <h3>Trayectoria</h3>
-          <p>7 años de experiencia clínica en salud pública y formación continua en psiquiatría, TEA y diagnóstico.</p>
-          <p style="margin-top:.8rem;"><a data-li href="#">LinkedIn →</a></p>
-        </article>
-      </div>
-    </div>
-  </section>
 
   <section class="section cta-band">
     <div class="container">
@@ -213,7 +152,6 @@
         <p style="color:#d8e3df;">Psicóloga clínica-comunitaria (Universidad Diego Portales). Terapia online y presencial en Puente Alto para tu bienestar emocional.</p>
         <div class="social">
           <a data-li href="#" aria-label="LinkedIn">in</a>
-          <a data-perfil href="#" aria-label="Perfil Horaria">H</a>
         </div>
       </div>
       <div>
@@ -229,10 +167,8 @@
       <div>
         <h4>Contacto</h4>
         <ul>
-          <li>📅 <a data-book href="#">Agendar en Horaria</a></li>
-          <li>✅ <a data-perfil href="#">Perfil verificado</a></li>
+          <li>📅 <a data-book href="#">Agendar hora</a></li>
           <li>💼 <a data-li href="#">LinkedIn</a></li>
-          <li>📍 Puente Alto, Región Metropolitana</li>
         </ul>
       </div>
     </div>

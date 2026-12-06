@@ -132,13 +132,24 @@ img { max-width: 100%; display: block; }
 .about__img img, .about__img .placeholder-img { border-radius: var(--radius); box-shadow: var(--shadow-md); }
 .about__img .placeholder-img { min-height: 420px; }
 
+/* ---------- Banner pacientes antiguos ---------- */
+.returning-banner { background: var(--color-accent); color: #fff; }
+.returning-banner__inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: .8rem; padding: .7rem 1.5rem; text-align: center; font-size: .92rem;
+}
+.btn--sm { padding: .5rem 1.2rem; font-size: .85rem; white-space: nowrap; }
+
 /* ---------- Formulario incrustado (pacientes antiguos) ---------- */
 .form-embed {
-  max-width: 760px; margin: 0 auto; background: var(--color-surface);
-  border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  max-width: 760px; margin: 0 auto;
 }
-.form-embed iframe { display: block; border: 0; }
+.form-embed:has(iframe) {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.form-embed iframe { display: block; border: 0; width: 100%; }
+.form-embed #form-antiguos-btn { display: block; margin: 0 auto; }
 
 /* ---------- Cards (servicios) ---------- */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }

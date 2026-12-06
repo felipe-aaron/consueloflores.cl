@@ -22,13 +22,13 @@ consuelo-flores-web/
     └── img/            # Imágenes (favicon ya incluido)
 ```
 
-## ✅ Datos ya integrados (desde el perfil de Horaria)
+## ✅ Datos ya integrados
 - Nombre, título (Psicóloga Clínica-Comunitaria, U. Diego Portales)
-- Bio, especialidades, enfoques (narrativo / sistémico / psicodinámico)
-- Formación (psiquiatría de adultos, TEA, ADOS-2, IVADEC), 7 años de experiencia
-- Ubicación: Puente Alto · Atención online y presencial
-- Precios: $35.000 online / $40.000 presencial (60 min)
-- Botón "Agendar" → reserva directa en Horaria · LinkedIn enlazado
+- Bio, especialidades, enfoque psicodinámico centrado en el vínculo
+- Formación (psiquiatría de adultos, TEA, ADOS-2, IVADEC, magíster en curso UNAB), 7 años de experiencia
+- Atención online y presencial (sin mencionar ubicación ni aranceles públicamente)
+- Botón "Agendar hora" → abre WhatsApp directamente · LinkedIn enlazado
+- Formulario para pacientes de atenciones anteriores (CRS Puente Alto, CDT Hospital Barros Luco), con carga diferida al hacer clic
 
 ## ✏️ Qué falta / cómo personalizar
 
@@ -41,18 +41,17 @@ en `index.html` y `sobre-mi.html`. Recomendado: `perfil.jpg`, `sobre-mi.jpg` y
 `portada.jpg` (1200×630, para compartir en redes; recuerda volver a activar la
 etiqueta `og:image` en `index.html` si la agregas).
 
-### 2. Contacto directo (opcional) — `assets/js/main.js`
-Teléfono, WhatsApp y email están **vacíos a propósito** (no estaban en Horaria).
-Si Consuelo quiere mostrarlos, complétalos en el bloque `SITE` y aparecen
-automáticamente; el WhatsApp flotante y el formulario se activan solos. Si se
-dejan vacíos, el sitio funciona perfecto agendando por Horaria.
+### 2. Contacto directo — `assets/js/main.js`
+Teléfono, WhatsApp y email están configurados en el bloque `SITE`. El botón
+"Agendar hora" en todo el sitio, el WhatsApp flotante y el formulario de
+contacto se arman automáticamente a partir de estos datos.
 
 ```js
 const SITE = {
-  horaria:   "https://www.horaria.cl/citas/booking/0GZJhaeL4JAwDYip3JuA", // ya configurado
-  telefono:  "",            // opcional
-  whatsapp:  "",            // opcional (solo dígitos, ej: 56912345678)
-  email:     "",            // opcional
+  formAntiguos: "https://docs.google.com/forms/d/...">, // formulario pacientes antiguos
+  telefono:  "+569 2753 7827",
+  whatsapp:  "56927537827",  // solo dígitos con código país
+  email:     "psi.consuelofloresv@gmail.com",
   linkedin:  "https://www.linkedin.com/in/consuelo-flores-valenzuela-419229213/",
   ...
 };

@@ -3,10 +3,6 @@
    👉 EDITA SOLO ESTE BLOQUE para cambiar datos en todo el sitio.
    ========================================================= */
 const SITE = {
-  // Enlace de reserva directa en Horaria (gestiona el calendario)
-  horaria:   "https://www.horaria.cl/citas/booking/0GZJhaeL4JAwDYip3JuA",
-  // Perfil público en Horaria (para "ver perfil verificado")
-  horariaPerfil: "https://www.horaria.cl/psicologos/consuelo-flores-valenzuela",
   // Formulario para pacientes de lugares de atención anteriores
   formAntiguos: "https://docs.google.com/forms/d/e/1FAIpQLSc1JQcLE9AMgsh1IJ85RdztaLJGC5ZLp3tBP1Jb59MCrdZR8g/viewform",
   // Contacto directo (deja "" para ocultar el elemento en el sitio)
@@ -30,26 +26,8 @@ const SITE = {
   const hide = el => { const li = el.closest("li"); (li || el).style.display = "none"; };
 
   function applyConfig() {
-    // Enlaces de agendar (reserva directa en Horaria)
-    document.querySelectorAll("[data-book]").forEach(el => {
-      el.setAttribute("href", SITE.horaria);
-      el.setAttribute("target", "_blank");
-      el.setAttribute("rel", "noopener");
-    });
-    // Perfil verificado en Horaria
-    document.querySelectorAll("[data-perfil]").forEach(el => {
-      el.setAttribute("href", SITE.horariaPerfil || SITE.horaria);
-      el.setAttribute("target", "_blank");
-      el.setAttribute("rel", "noopener");
-    });
-    // Formulario para pacientes de lugares de atención anteriores
-    document.querySelectorAll("[data-form-antiguos]").forEach(el => {
-      el.setAttribute("href", SITE.formAntiguos);
-      el.setAttribute("target", "_blank");
-      el.setAttribute("rel", "noopener");
-    });
-    // WhatsApp (se oculta si no hay número)
-    document.querySelectorAll("[data-wa]").forEach(el => {
+    // Enlaces de agendar y WhatsApp (se ocultan si no hay número)
+    document.querySelectorAll("[data-book], [data-wa]").forEach(el => {
       if (SITE.whatsapp) { el.setAttribute("href", waLink); el.setAttribute("target", "_blank"); el.setAttribute("rel", "noopener"); }
       else hide(el);
     });
@@ -89,7 +67,7 @@ const SITE = {
   function contactForm() {
     const form = document.querySelector("#contact-form");
     if (!form) return;
-    if (!SITE.email) { form.style.display = "none"; return; } // sin correo configurado, se usa Horaria
+    if (!SITE.email) { form.style.display = "none"; return; } // sin correo configurado, se usa WhatsApp
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const data = new FormData(form);
@@ -98,7 +76,23 @@ const SITE = {
     });
   }
 
+  function formAntiguos() {
+    const btn = document.querySelector("#form-antiguos-btn");
+    const container = document.querySelector("#form-antiguos");
+    if (!btn || !container) return;
+    btn.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.src = SITE.formAntiguos + "?embedded=true";
+      iframe.width = "100%";
+      iframe.height = "1400";
+      iframe.setAttribute("frameborder", "0");
+      iframe.setAttribute("marginheight", "0");
+      iframe.setAttribute("marginwidth", "0");
+      container.replaceChildren(iframe);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    applyConfig(); navToggle(); setYear(); contactForm();
+    applyConfig(); navToggle(); setYear(); contactForm(); formAntiguos();
   });
 })();
