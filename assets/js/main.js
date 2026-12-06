@@ -8,9 +8,9 @@ const SITE = {
   // Perfil público en Horaria (para "ver perfil verificado")
   horariaPerfil: "https://www.horaria.cl/psicologos/consuelo-flores-valenzuela",
   // Contacto directo (deja "" para ocultar el elemento en el sitio)
-  telefono:  "",                                      // agrega si Consuelo quiere mostrar teléfono
-  whatsapp:  "",                                       // solo dígitos con código país, ej: 56912345678
-  email:     "",                                       // agrega un correo de contacto si lo desea
+  telefono:  "+569 2753 7827",                         // agrega si Consuelo quiere mostrar teléfono
+  whatsapp:  "56927537827",                             // solo dígitos con código país, ej: 56912345678
+  email:     "psi.consuelofloresv@gmail.com",           // agrega un correo de contacto si lo desea
   // Redes sociales (deja "" para ocultar)
   instagram: "",
   facebook:  "",
