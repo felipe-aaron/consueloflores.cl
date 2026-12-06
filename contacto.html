@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css" />
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -51,7 +52,13 @@
       <div>
         <span class="eyebrow">Escríbeme</span>
         <h2>Envíame un mensaje</h2>
-        <form id="contact-form">
+        <form id="contact-form" action="contacto.php" method="POST" novalidate>
+          <div id="form-msg" class="form-msg" role="status" aria-live="polite"></div>
+          <!-- Campo anti-spam (honeypot): oculto para humanos, los bots lo rellenan -->
+          <div style="position:absolute; left:-9999px;" aria-hidden="true">
+            <label for="website">No completar este campo</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
           <div class="form-field">
             <label for="nombre">Nombre</label>
             <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre" />
@@ -64,11 +71,12 @@
             <label for="mensaje">Mensaje</label>
             <textarea id="mensaje" name="mensaje" rows="5" required placeholder="Cuéntame en qué puedo ayudarte"></textarea>
           </div>
+          <div class="form-field">
+            <!-- Reemplaza YOUR_SITE_KEY por la site key de https://www.google.com/recaptcha/admin para consueloflores.cl -->
+            <div class="g-recaptcha" data-sitekey="YOUR_SITE_KEY"></div>
+          </div>
           <button type="submit" class="btn btn--primary">Enviar mensaje</button>
-          <p class="note" style="text-align:left;">Se abrirá tu correo con el mensaje listo para enviar.</p>
         </form>
-        <!-- Si no hay correo configurado en assets/js/main.js, este formulario se oculta
-             automáticamente y la reserva se hace por WhatsApp. -->
       </div>
     </div>
   </section>

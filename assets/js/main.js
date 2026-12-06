@@ -67,12 +67,34 @@ const SITE = {
   function contactForm() {
     const form = document.querySelector("#contact-form");
     if (!form) return;
-    if (!SITE.email) { form.style.display = "none"; return; } // sin correo configurado, se usa WhatsApp
+    const msg = form.querySelector("#form-msg");
+    const showMsg = (texto, ok) => {
+      if (!msg) { alert(texto); return; }
+      msg.textContent = texto;
+      msg.className = "form-msg show " + (ok ? "ok" : "err");
+    };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const data = new FormData(form);
-      const cuerpo = `Nombre: ${data.get("nombre")}%0AEmail: ${data.get("email")}%0A%0A${data.get("mensaje")}`;
-      window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Contacto desde la web")}&body=${cuerpo}`;
+      if (window.grecaptcha && form.querySelector(".g-recaptcha") && !grecaptcha.getResponse()) {
+        showMsg("Marca la casilla \"No soy un robot\" antes de enviar.", false);
+        return;
+      }
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      showMsg("Enviando…", true);
+      fetch(form.getAttribute("action"), {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
+        body: new FormData(form)
+      })
+        .then(r => r.json())
+        .then(res => {
+          if (res.ok) { showMsg(res.mensaje || "Gracias, recibí tu mensaje.", true); form.reset(); }
+          else showMsg(res.mensaje || "No pudimos enviar el correo. Intenta por WhatsApp.", false);
+        })
+        .catch(() => showMsg("Hubo un problema de conexión. Intenta por WhatsApp.", false))
+        .finally(() => { if (window.grecaptcha) grecaptcha.reset(); })
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
     });
   }
 

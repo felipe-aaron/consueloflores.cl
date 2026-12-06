@@ -57,23 +57,42 @@ const SITE = {
 };
 ```
 
-### 3. Testimonios y blog
+### 3. Formulario de contacto (envío real por SMTP) — `contacto.php`
+El formulario de `contacto.html` envía los datos por POST a `contacto.php`,
+que se conecta directamente por SMTP (sin librerías externas, funciona con
+cualquier proveedor) y entrega el correo a `psi.consuelofloresv@gmail.com`.
+
+1. Una vez contratado el hosting de `consueloflores.cl`, crea una casilla de
+   correo del dominio desde su panel (ej. `contacto@consueloflores.cl`).
+2. El panel mostrará los datos SMTP ("Configuración del cliente de correo"):
+   servidor, puerto y si es TLS o SSL.
+3. Copia `config.sample.php` como `config.php` (no se sube a git) y pega ahí
+   esos datos reales — no requiere contraseña de aplicación, solo la clave
+   de la casilla.
+
+⚠️ **Esto requiere un hosting con soporte PHP** (Opción C más abajo). Netlify y
+GitHub Pages no ejecutan PHP — si el sitio se publica ahí, el formulario de
+contacto no funcionará (solo seguirían funcionando WhatsApp y el formulario de
+pacientes antiguos, que son externos).
+
+### 4. Testimonios y blog
 Cuando Consuelo tenga opiniones, se pueden agregar a la sección de testimonios.
 El blog está como estructura base para ir publicando artículos.
 
 ## 🌐 Publicar el sitio (recomendaciones)
 
-**Opción A — Gratis y simple (recomendada): Netlify**
+**Opción A — Hosting tradicional / cPanel (necesario para el formulario de contacto)**
+Sube los archivos por FTP a `public_html`, incluyendo `contacto.php` y tu
+`config.php` con las credenciales reales (nunca subas `config.php` a git).
+
+**Opción B — Netlify (gratis, pero sin formulario de contacto propio)**
 1. Entra a https://app.netlify.com → "Add new site" → "Deploy manually".
 2. Arrastra la carpeta `consuelo-flores-web` completa.
 3. Listo: queda online en una URL `*.netlify.app`. Luego puedes conectar tu dominio.
 
-**Opción B — GitHub Pages (gratis)**
+**Opción C — GitHub Pages (gratis, mismas limitaciones que Netlify)**
 1. Crea un repositorio y sube estos archivos.
 2. Settings → Pages → Branch `main` / carpeta raíz.
-
-**Opción C — Hosting tradicional / cPanel**
-Sube los archivos por FTP a la carpeta `public_html`.
 
 ## 🏷️ Dominio sugerido
 Para SEO y marca personal, un dominio propio funciona mejor que un subdominio.
