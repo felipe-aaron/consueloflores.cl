@@ -7,6 +7,8 @@ const SITE = {
   horaria:   "https://www.horaria.cl/citas/booking/0GZJhaeL4JAwDYip3JuA",
   // Perfil público en Horaria (para "ver perfil verificado")
   horariaPerfil: "https://www.horaria.cl/psicologos/consuelo-flores-valenzuela",
+  // Formulario para pacientes de lugares de atención anteriores
+  formAntiguos: "https://docs.google.com/forms/d/e/1FAIpQLSc1JQcLE9AMgsh1IJ85RdztaLJGC5ZLp3tBP1Jb59MCrdZR8g/viewform",
   // Contacto directo (deja "" para ocultar el elemento en el sitio)
   telefono:  "+569 2753 7827",                         // agrega si Consuelo quiere mostrar teléfono
   whatsapp:  "56927537827",                             // solo dígitos con código país, ej: 56912345678
@@ -37,6 +39,12 @@ const SITE = {
     // Perfil verificado en Horaria
     document.querySelectorAll("[data-perfil]").forEach(el => {
       el.setAttribute("href", SITE.horariaPerfil || SITE.horaria);
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener");
+    });
+    // Formulario para pacientes de lugares de atención anteriores
+    document.querySelectorAll("[data-form-antiguos]").forEach(el => {
+      el.setAttribute("href", SITE.formAntiguos);
       el.setAttribute("target", "_blank");
       el.setAttribute("rel", "noopener");
     });
