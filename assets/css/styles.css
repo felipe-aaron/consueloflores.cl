@@ -45,6 +45,7 @@ h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); }
 h3 { font-size: 1.3rem; }
 
 p { margin-bottom: 1rem; color: var(--color-text-soft); }
+.hero p, .about__grid p { text-align: justify; text-justify: inter-word; }
 a { color: var(--color-primary); text-decoration: none; transition: color .2s; }
 a:hover { color: var(--color-accent); }
 img { max-width: 100%; display: block; }
@@ -112,6 +113,8 @@ img { max-width: 100%; display: block; }
 .hero__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
 .hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); margin-bottom: 1rem; }
 .hero p.lead { font-size: 1.15rem; margin-bottom: 1.8rem; max-width: 36ch; }
+
+.text-areas { font-size: .9rem; text-align: justify; text-justify: inter-word; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: .9rem; }
 .hero__image { position: relative; }
 .hero__image img { border-radius: var(--radius); box-shadow: var(--shadow-md); width: 100%; object-fit: cover; }

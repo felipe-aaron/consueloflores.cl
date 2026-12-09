@@ -2,3 +2,8 @@
 config.php
 
 .DS_Store
+**/.DS_Store
+
+# Paquetes de despliegue locales
+*.zip
+*.rar

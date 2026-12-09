@@ -64,6 +64,9 @@ const SITE = {
     if (y) y.textContent = new Date().getFullYear();
   }
 
+  // reCAPTCHA v3 (invisible). Deja "" para desactivarlo sin tocar más código.
+  const RECAPTCHA_SITE_KEY = "6LeqxkIuAAAAACOxX74PwqG27Z6ZXI3pYRHEJrzK";
+
   function contactForm() {
     const form = document.querySelector("#contact-form");
     if (!form) return;
@@ -75,26 +78,34 @@ const SITE = {
     };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (window.grecaptcha && form.querySelector(".g-recaptcha") && !grecaptcha.getResponse()) {
-        showMsg("Marca la casilla \"No soy un robot\" antes de enviar.", false);
-        return;
-      }
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       showMsg("Enviando…", true);
-      fetch(form.getAttribute("action"), {
-        method: "POST",
-        headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
-        body: new FormData(form)
-      })
-        .then(r => r.json())
-        .then(res => {
-          if (res.ok) { showMsg(res.mensaje || "Gracias, recibí tu mensaje.", true); form.reset(); }
-          else showMsg(res.mensaje || "No pudimos enviar el correo. Intenta por WhatsApp.", false);
+
+      const enviar = (token) => {
+        const formData = new FormData(form);
+        if (token) formData.set("g-recaptcha-response", token);
+        fetch(form.getAttribute("action"), {
+          method: "POST",
+          headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
+          body: formData
         })
-        .catch(() => showMsg("Hubo un problema de conexión. Intenta por WhatsApp.", false))
-        .finally(() => { if (window.grecaptcha) grecaptcha.reset(); })
-        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+          .then(r => r.json())
+          .then(res => {
+            if (res.ok) { showMsg(res.mensaje || "Gracias, recibí tu mensaje.", true); form.reset(); }
+            else showMsg(res.mensaje || "No pudimos enviar el correo. Intenta por WhatsApp.", false);
+          })
+          .catch(() => showMsg("Hubo un problema de conexión. Intenta por WhatsApp.", false))
+          .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+      };
+
+      if (window.grecaptcha && RECAPTCHA_SITE_KEY) {
+        grecaptcha.ready(() => {
+          grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "contacto" }).then(enviar).catch(() => enviar(null));
+        });
+      } else {
+        enviar(null);
+      }
     });
   }
 

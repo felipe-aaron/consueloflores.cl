@@ -1,18 +1,26 @@
 <?php
 /**
  * Procesa el formulario de contacto de consueloflores.cl
- * Envía el correo a través del SMTP de Gmail (autenticado),
- * para que pase SPF/DKIM y NO caiga en spam. Sin dependencias externas.
+ * Envía el correo con mail() nativo de PHP: el dominio ya tiene SPF y DKIM
+ * configurados en cPanel para este servidor, por lo que no requiere SMTP
+ * autenticado contra una casilla de correo.
  *
- * Requiere un config.php (ver config.sample.php) con las credenciales SMTP.
+ * Config opcional en config.php (ver config.sample.php) para:
+ *  - Cambiar destinatario / remitente.
+ *  - Activar reCAPTCHA v3 (anti-spam, invisible).
  */
 
-// ---- Cargar configuración (credenciales fuera del repo) ----
+// ---- Configuración (con valores por defecto si no existe config.php) ----
 $cfgPath = __DIR__ . '/config.php';
-if (!file_exists($cfgPath)) {
-  responder_temprano('El correo no está configurado en el servidor.');
-}
-$CFG = require $cfgPath;
+$CFG = file_exists($cfgPath) ? require $cfgPath : [];
+$CFG += [
+  'from_email' => 'contacto@consueloflores.cl',
+  'from_name'  => 'Web Consuelo Flores',
+  'to_email'   => 'psi.consuelofloresv@gmail.com',
+  'subject'    => 'Nuevo mensaje desde consueloflores.cl',
+  'recaptcha_secret' => '',
+  'recaptcha_min_score' => 0.5,
+];
 
 // ---- ¿AJAX o POST normal? ----
 $esAjax = (
@@ -29,13 +37,6 @@ function responder($ok, $mensaje, $esAjax) {
   }
   exit;
 }
-// Para errores antes de calcular $esAjax
-function responder_temprano($mensaje) {
-  header('Content-Type: application/json; charset=utf-8');
-  http_response_code(500);
-  echo json_encode(['ok' => false, 'mensaje' => $mensaje]);
-  exit;
-}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   responder(false, 'Método no permitido.', $esAjax);
@@ -46,11 +47,11 @@ if (!empty($_POST['website'])) {
   responder(true, 'Gracias, tu mensaje fue enviado.', $esAjax); // fingir éxito
 }
 
-// ---- Anti-spam: Google reCAPTCHA ----
+// ---- Anti-spam: Google reCAPTCHA v3 (invisible, basado en score) ----
 if (!empty($CFG['recaptcha_secret'])) {
   $token = $_POST['g-recaptcha-response'] ?? '';
-  if ($token === '' || !verificar_recaptcha($CFG['recaptcha_secret'], $token)) {
-    responder(false, 'No pudimos verificar que no eres un robot. Intenta de nuevo.', $esAjax);
+  if ($token === '' || !verificar_recaptcha($CFG['recaptcha_secret'], $token, (float)$CFG['recaptcha_min_score'])) {
+    responder(false, 'No pudimos verificar tu solicitud. Intenta de nuevo o escríbenos por WhatsApp.', $esAjax);
   }
 }
 
@@ -78,112 +79,45 @@ $cuerpo .= "Email:  $email\r\n";
 $cuerpo .= "--------------------------------\r\n";
 $cuerpo .= "Mensaje:\r\n$mensaje\r\n";
 
-list($ok, $detalle) = enviar_smtp($CFG, $email, $nombre, $cuerpo);
+// ---- Cabeceras (From válido del propio dominio + Reply-To del visitante) ----
+$asunto       = '=?UTF-8?B?' . base64_encode($CFG['subject']) . '?=';
+$deNombre     = '=?UTF-8?B?' . base64_encode($CFG['from_name']) . '?=';
+$nombreSeguro = preg_replace('/[<>\r\n]/', '', $nombre);
+
+$headers  = "From: $deNombre <" . $CFG['from_email'] . ">\r\n";
+$headers .= "Reply-To: $nombreSeguro <$email>\r\n";
+$headers .= "MIME-Version: 1.0\r\n";
+$headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+
+$ok = @mail($CFG['to_email'], $asunto, $cuerpo, $headers, '-f' . $CFG['from_email']);
 
 if ($ok) {
   responder(true, 'Gracias, recibí tu mensaje. Te responderé a la brevedad.', $esAjax);
 } else {
-  // $detalle queda en el log del servidor, no se expone al visitante
-  error_log('contacto.php SMTP error: ' . $detalle);
+  error_log('contacto.php: mail() devolvió false al enviar a ' . $CFG['to_email']);
   responder(false, 'No pudimos enviar el correo. Intenta por WhatsApp.', $esAjax);
 }
 
 /**
- * Cliente SMTP mínimo con STARTTLS/SSL y AUTH LOGIN.
- * Devuelve [bool ok, string detalle].
+ * Verifica el token de reCAPTCHA v3 contra la API de Google.
+ * v3 no bloquea por "humano/bot" binario: devuelve un score 0.0–1.0.
  */
-function enviar_smtp($cfg, $replyEmail, $replyName, $cuerpo) {
-  $host = $cfg['smtp_host'];
-  $port = (int)$cfg['smtp_port'];
-  $secure = $cfg['smtp_secure']; // 'tls' o 'ssl'
-
-  $transport = ($secure === 'ssl') ? "ssl://$host" : "tcp://$host";
-  $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
-  $fp = @stream_socket_client("$transport:$port", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
-  if (!$fp) return [false, "No se pudo conectar: $errstr ($errno)"];
-  stream_set_timeout($fp, 15);
-
-  $leer = function() use ($fp) {
-    $data = '';
-    while ($line = fgets($fp, 515)) {
-      $data .= $line;
-      if (isset($line[3]) && $line[3] === ' ') break; // última línea de la respuesta
-    }
-    return $data;
-  };
-  $cmd = function($c) use ($fp, $leer) { fwrite($fp, $c . "\r\n"); return $leer(); };
-  $code = function($resp) { return (int)substr(ltrim($resp), 0, 3); };
-
-  $resp = $leer();
-  if ($code($resp) !== 220) return [false, "Saludo inicial: $resp"];
-
-  $ehloHost = $_SERVER['SERVER_NAME'] ?? 'localhost';
-  $resp = $cmd("EHLO $ehloHost");
-  if ($code($resp) !== 250) return [false, "EHLO: $resp"];
-
-  if ($secure === 'tls') {
-    $resp = $cmd('STARTTLS');
-    if ($code($resp) !== 220) return [false, "STARTTLS: $resp"];
-    if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-      return [false, 'No se pudo iniciar TLS'];
-    }
-    $resp = $cmd("EHLO $ehloHost");
-    if ($code($resp) !== 250) return [false, "EHLO tras TLS: $resp"];
-  }
-
-  // AUTH LOGIN
-  $resp = $cmd('AUTH LOGIN');
-  if ($code($resp) !== 334) return [false, "AUTH LOGIN: $resp"];
-  $resp = $cmd(base64_encode($cfg['smtp_user']));
-  if ($code($resp) !== 334) return [false, "Usuario: $resp"];
-  $resp = $cmd(base64_encode($cfg['smtp_pass']));
-  if ($code($resp) !== 235) return [false, "Autenticación fallida: $resp"];
-
-  // Sobre
-  $resp = $cmd('MAIL FROM:<' . $cfg['from_email'] . '>');
-  if ($code($resp) !== 250) return [false, "MAIL FROM: $resp"];
-  $resp = $cmd('RCPT TO:<' . $cfg['to_email'] . '>');
-  if ($code($resp) !== 250 && $code($resp) !== 251) return [false, "RCPT TO: $resp"];
-
-  // DATA
-  $resp = $cmd('DATA');
-  if ($code($resp) !== 354) return [false, "DATA: $resp"];
-
-  $asunto = '=?UTF-8?B?' . base64_encode($cfg['subject']) . '?=';
-  $deNom  = '=?UTF-8?B?' . base64_encode($cfg['from_name']) . '?=';
-  $headers  = "From: $deNom <" . $cfg['from_email'] . ">\r\n";
-  $headers .= 'Reply-To: ' . preg_replace('/[<>\r\n]/', '', $replyName) . " <$replyEmail>\r\n";
-  $headers .= "To: <" . $cfg['to_email'] . ">\r\n";
-  $headers .= "Subject: $asunto\r\n";
-  $headers .= "MIME-Version: 1.0\r\n";
-  $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-  $headers .= "Date: " . date('r') . "\r\n";
-
-  // Evitar que una línea con sólo "." corte el mensaje
-  $cuerpoSeguro = preg_replace('/^\./m', '..', $cuerpo);
-  fwrite($fp, $headers . "\r\n" . $cuerpoSeguro . "\r\n.\r\n");
-  $resp = $leer();
-  if ($code($resp) !== 250) return [false, "Envío DATA: $resp"];
-
-  $cmd('QUIT');
-  fclose($fp);
-  return [true, 'OK'];
-}
-
-/**
- * Verifica el token de Google reCAPTCHA contra la API de Google.
- */
-function verificar_recaptcha($secret, $token) {
+function verificar_recaptcha($secret, $token, $minScore) {
   $ctx = stream_context_create([
     'http' => [
       'method'  => 'POST',
-      'header'  => 'Content-Type: application/x-www-form-urlencoded',
-      'content' => http_build_query(['secret' => $secret, 'response' => $token]),
+      'header'  => "Content-Type: application/x-www-form-urlencoded\r\n",
+      'content' => http_build_query([
+        'secret'   => $secret,
+        'response' => $token,
+        'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+      ]),
       'timeout' => 10,
     ],
   ]);
   $respuesta = @file_get_contents('https://www.google.com/recaptcha/api/siteverify', false, $ctx);
   if ($respuesta === false) return false;
   $datos = json_decode($respuesta, true);
-  return !empty($datos['success']);
+  if (empty($datos['success'])) return false;
+  return ($datos['score'] ?? 0) >= $minScore;
 }
